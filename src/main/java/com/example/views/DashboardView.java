@@ -4,7 +4,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.function.Function;
 
-import com.example.InMemoryQueryExecutor;
+import com.example.PostgresQueryExecutor;
 import com.vaadin.flow.component.ai.provider.LangChain4jLlmProvider;
 import com.vaadin.flow.component.ai.provider.LlmProvider;
 import com.vaadin.flow.component.ClickEvent;
@@ -36,7 +36,7 @@ public class DashboardView extends VerticalLayout {
             + ".state";
 
     private final Dashboard dashboard;
-    private final InMemoryQueryExecutor queryExecutor;
+    private final PostgresQueryExecutor queryExecutor;
     private final Function<Object, LlmProvider> llmProviderFactory;
 
     private final DatePicker fromDateFilter = new DatePicker("From date");
@@ -51,7 +51,7 @@ public class DashboardView extends VerticalLayout {
 
         // One executor instance per view (i.e. per browser tab), so the
         // global filter values are isolated between user sessions
-        queryExecutor = new InMemoryQueryExecutor();
+        queryExecutor = new PostgresQueryExecutor();
 
         var chatModel = OpenAiStreamingChatModel.builder()
                 .apiKey(System.getenv("OPENAI_API_KEY"))
@@ -106,7 +106,7 @@ public class DashboardView extends VerticalLayout {
         toDateFilter.setInitialPosition(LocalDate.of(2025, 1, 1));
         regionFilter.setItems(queryExecutor
                 .executeQuery("SELECT DISTINCT region FROM sales ORDER BY region")
-                .stream().map(row -> (String) row.get("REGION")).toList());
+                .stream().map(row -> (String) row.get("region")).toList());
 
         fromDateFilter.addValueChangeListener(e -> applyFilters());
         toDateFilter.addValueChangeListener(e -> applyFilters());
