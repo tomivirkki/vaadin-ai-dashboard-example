@@ -28,16 +28,16 @@ import java.util.Set;
 import org.h2.api.ErrorCode;
 import org.h2.jdbc.JdbcException;
 
-import com.vaadin.flow.component.ai.provider.DatabaseProvider;
+import com.vaadin.flow.component.ai.provider.QueryExecutor;
 import com.vaadin.flow.component.ai.provider.ToolException;
 
 /**
- * In-memory H2 database implementation of DatabaseProvider for testing and demo
+ * In-memory H2 database implementation of QueryExecutor for testing and demo
  * purposes.
  *
  * @author Vaadin Ltd
  */
-public class InMemoryDatabaseProvider implements DatabaseProvider {
+public class InMemoryQueryExecutor implements QueryExecutor {
 
     private static final String DB_URL = "jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1";
     private static final String DB_USER = "sa";
@@ -57,7 +57,7 @@ public class InMemoryDatabaseProvider implements DatabaseProvider {
             ErrorCode.FUNCTION_NOT_FOUND_1, ErrorCode.MUST_GROUP_BY_COLUMN_1,
             ErrorCode.ORDER_BY_NOT_IN_RESULT);
 
-    public InMemoryDatabaseProvider() {
+    public InMemoryQueryExecutor() {
         DemoDataInitializer.initialize(DB_URL, DB_USER, DB_PASSWORD);
     }
 

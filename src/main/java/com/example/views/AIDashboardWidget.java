@@ -3,17 +3,17 @@ package com.example.views;
 import java.io.Serializable;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Supplier;
+import java.util.function.Function;
 
-import com.vaadin.flow.component.ai.chart.ChartAIController;
+import com.vaadin.flow.component.ai.chart.ChartAiController;
 import com.vaadin.flow.component.ai.chart.ChartState;
 import com.vaadin.flow.component.ai.common.ChatMessage;
-import com.vaadin.flow.component.ai.grid.AIDataRow;
-import com.vaadin.flow.component.ai.grid.GridAIController;
+import com.vaadin.flow.component.ai.grid.AiDataRow;
+import com.vaadin.flow.component.ai.grid.GridAiController;
 import com.vaadin.flow.component.ai.grid.GridState;
-import com.vaadin.flow.component.ai.orchestrator.AIOrchestrator;
-import com.vaadin.flow.component.ai.provider.DatabaseProvider;
-import com.vaadin.flow.component.ai.provider.LLMProvider;
+import com.vaadin.flow.component.ai.orchestrator.AiOrchestrator;
+import com.vaadin.flow.component.ai.provider.LlmProvider;
+import com.vaadin.flow.component.ai.provider.QueryExecutor;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.charts.Chart;
 import com.vaadin.flow.component.dashboard.DashboardWidget;
@@ -49,21 +49,22 @@ public class AIDashboardWidget extends DashboardWidget {
             keep its title up to date by using the updateTitle tool.""";
 
     private final Type type;
-    private final GridAIController gridController;
-    private final ChartAIController chartController;
-    private final AIOrchestrator orchestrator;
+    private final GridAiController gridController;
+    private final ChartAiController chartController;
+    private final AiOrchestrator orchestrator;
     private final MessageList messageList;
     private final MessageInput messageInput;
     private final UploadManager uploadManager;
 
-    public AIDashboardWidget(Type type, Supplier<LLMProvider> llmProviderFactory,
-            DatabaseProvider databaseProvider) {
-        this(type, llmProviderFactory, databaseProvider, null, null, null);
+    public AIDashboardWidget(Type type,
+            Function<Object, LlmProvider> llmProviderFactory,
+            QueryExecutor queryExecutor) {
+        this(type, llmProviderFactory, queryExecutor, null, null, null);
     }
 
     private AIDashboardWidget(Type type,
-            Supplier<LLMProvider> llmProviderFactory,
-            DatabaseProvider databaseProvider, GridState gridState,
+            Function<Object, LlmProvider> llmProviderFactory,
+            QueryExecutor queryExecutor, GridState gridState,
             ChartState chartState, List<ChatMessage> history) {
         this.type = type;
         setTitle(type == Type.GRID ? "Grid widget" : "Chart widget");
@@ -74,9 +75,9 @@ public class AIDashboardWidget extends DashboardWidget {
 
         String systemPrompt;
         if (type == Type.GRID) {
-            var grid = new Grid<AIDataRow>();
+            var grid = new Grid<AiDataRow>();
             grid.setSizeFull();
-            gridController = new GridAIController(grid, databaseProvider);
+            gridController = new GridAiController(grid, queryExecutor);
             chartController = null;
             if (gridState != null) {
                 gridController.restoreState(gridState);
@@ -94,7 +95,7 @@ public class AIDashboardWidget extends DashboardWidget {
         } else {
             var chart = new Chart();
             chart.setSizeFull();
-            chartController = new ChartAIController(chart, databaseProvider);
+            chartController = new ChartAiController(chart, queryExecutor);
             gridController = null;
             if (chartState != null) {
                 chartController.restoreState(chartState);
@@ -124,11 +125,10 @@ public class AIDashboardWidget extends DashboardWidget {
 
         setHeaderContent(new Div(chatButton, popover));
 
-        var provider = llmProviderFactory.get();
-        var builder = AIOrchestrator.builder(provider, systemPrompt)
+        var provider = llmProviderFactory.apply(this);
+        var builder = AiOrchestrator.builder(provider, systemPrompt)
                 .withMessageList(messageList).withInput(messageInput)
                 .withFileReceiver(uploadManager)
-                .withTools(this)
                 .withController(type == Type.GRID ? gridController
                         : chartController);
         if (history != null && !history.isEmpty()) {
@@ -149,10 +149,10 @@ public class AIDashboardWidget extends DashboardWidget {
     }
 
     public static AIDashboardWidget restore(WidgetSnapshot snapshot,
-            Supplier<LLMProvider> llmProviderFactory,
-            DatabaseProvider databaseProvider) {
+            Function<Object, LlmProvider> llmProviderFactory,
+            QueryExecutor queryExecutor) {
         var widget = new AIDashboardWidget(snapshot.type(), llmProviderFactory,
-                databaseProvider, snapshot.gridState(), snapshot.chartState(),
+                queryExecutor, snapshot.gridState(), snapshot.chartState(),
                 snapshot.history());
         if (snapshot.title() != null) {
             widget.setTitle(snapshot.title());

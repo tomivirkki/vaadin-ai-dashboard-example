@@ -3,13 +3,13 @@ package com.example.views;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
-import java.util.function.Supplier;
+import java.util.function.Function;
 
 import com.vaadin.flow.component.ai.chart.ChartState;
 import com.vaadin.flow.component.ai.common.ChatMessage;
 import com.vaadin.flow.component.ai.grid.GridState;
-import com.vaadin.flow.component.ai.provider.DatabaseProvider;
-import com.vaadin.flow.component.ai.provider.LLMProvider;
+import com.vaadin.flow.component.ai.provider.LlmProvider;
+import com.vaadin.flow.component.ai.provider.QueryExecutor;
 import com.vaadin.flow.component.charts.model.AxisType;
 import com.vaadin.flow.component.charts.model.ChartType;
 import com.vaadin.flow.component.charts.model.Configuration;
@@ -31,19 +31,20 @@ final class DefaultWidgets {
      * region and a grid of all sales records.
      *
      * @param llmProviderFactory
-     *            factory for the LLM provider backing each widget's chat
-     * @param databaseProvider
-     *            database provider the widget queries run through
+     *            creates the LLM provider backing a widget's chat, given the
+     *            object that holds the widget's own tool methods
+     * @param queryExecutor
+     *            query executor the widget queries run through
      * @return the default widgets, ready to be added to the dashboard
      */
     static List<DashboardWidget> create(
-            Supplier<LLMProvider> llmProviderFactory,
-            DatabaseProvider databaseProvider) {
+            Function<Object, LlmProvider> llmProviderFactory,
+            QueryExecutor queryExecutor) {
         return List.of(
                 AIDashboardWidget.restore(chartSnapshot(), llmProviderFactory,
-                        databaseProvider),
+                        queryExecutor),
                 AIDashboardWidget.restore(gridSnapshot(), llmProviderFactory,
-                        databaseProvider));
+                        queryExecutor));
     }
 
     private static AIDashboardWidget.WidgetSnapshot chartSnapshot() {

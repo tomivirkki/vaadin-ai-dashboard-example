@@ -1,11 +1,11 @@
 package com.example.views;
 
 import java.util.List;
-import java.util.function.Supplier;
+import java.util.function.Function;
 
-import com.example.InMemoryDatabaseProvider;
-import com.vaadin.flow.component.ai.provider.LLMProvider;
-import com.vaadin.flow.component.ai.provider.LangChain4JLLMProvider;
+import com.example.InMemoryQueryExecutor;
+import com.vaadin.flow.component.ai.provider.LangChain4jLlmProvider;
+import com.vaadin.flow.component.ai.provider.LlmProvider;
 import com.vaadin.flow.component.ClickEvent;
 import com.vaadin.flow.component.ComponentEventListener;
 import com.vaadin.flow.component.Text;
@@ -32,20 +32,22 @@ public class DashboardView extends VerticalLayout {
             + ".state";
 
     private final Dashboard dashboard;
-    private final InMemoryDatabaseProvider databaseProvider;
-    private final Supplier<LLMProvider> llmProviderFactory;
+    private final InMemoryQueryExecutor queryExecutor;
+    private final Function<Object, LlmProvider> llmProviderFactory;
 
     public DashboardView() {
         setSizeFull();
         setPadding(false);
         setSpacing(false);
 
-        databaseProvider = new InMemoryDatabaseProvider();
+        queryExecutor = new InMemoryQueryExecutor();
 
         var chatModel = OpenAiStreamingChatModel.builder()
                 .apiKey(System.getenv("OPENAI_API_KEY"))
                 .modelName("gpt-5.4-mini").build();
-        llmProviderFactory = () -> new LangChain4JLLMProvider(chatModel);
+        // Each widget passes in the object with its own @Tool methods
+        llmProviderFactory = tools -> new LangChain4jLlmProvider(chatModel,
+                service -> service.tools(tools));
 
         dashboard = new Dashboard();
         dashboard.setSizeFull();
@@ -76,12 +78,12 @@ public class DashboardView extends VerticalLayout {
 
         // Example widgets so the dashboard is not empty on first visit
         dashboard.add(DefaultWidgets.create(llmProviderFactory,
-                databaseProvider));
+                queryExecutor));
     }
 
     private void addWidget(AIDashboardWidget.Type type) {
         var widget = new AIDashboardWidget(type, llmProviderFactory,
-                databaseProvider);
+                queryExecutor);
         dashboard.add(List.of(widget));
     }
 
@@ -122,7 +124,7 @@ public class DashboardView extends VerticalLayout {
         dashboard.removeAll();
         for (var snapshot : snapshots) {
             var widget = AIDashboardWidget.restore(snapshot,
-                    llmProviderFactory, databaseProvider);
+                    llmProviderFactory, queryExecutor);
             dashboard.add(List.of(widget));
         }
         Notification.show("Restored " + snapshots.size() + " widget(s)");

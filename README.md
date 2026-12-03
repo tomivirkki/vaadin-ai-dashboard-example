@@ -12,7 +12,7 @@ the visualization, drill into a slice, and the widget updates itself.
 - **Composable dashboard** — drag, resize, and arrange grid/chart widgets on
   a [`Dashboard`](https://vaadin.com/docs/latest/components/dashboard).
 - **Per-widget AI chat** — each widget has a popover chat backed by an
-  `AIOrchestrator` that drives a `GridAIController` or `ChartAIController`.
+  `AiOrchestrator` that drives a `GridAiController` or `ChartAiController`.
 - **In-memory H2 database** — seeded with a dozen demo tables (sales,
   employees, products, stocks, project tasks, org chart, energy flow,
   traffic heatmap, budget, sales pipeline, KPIs, expenses) covering the
@@ -47,7 +47,7 @@ units sold"_.
 ```
 src/main/java/com/example/
 ├── Application.java                 Spring Boot entry point
-├── InMemoryDatabaseProvider.java    H2-backed DatabaseProvider
+├── InMemoryQueryExecutor.java       H2-backed QueryExecutor
 ├── DemoDataInitializer.java         Schema + seed data
 └── views/
     ├── DashboardView.java           Top-level @Route("dashboard")
@@ -57,6 +57,4 @@ src/main/java/com/example/
 
 ## Notes
 
-- Vaadin's AI components are experimental — enabled via
-  `src/main/resources/vaadin-featureflags.properties`.
 - The OpenAI model name is hardcoded in `DashboardView`; change it there.

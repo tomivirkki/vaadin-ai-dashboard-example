@@ -23,7 +23,7 @@ import java.sql.Statement;
 
 /**
  * Creates demo tables and seeds sample data in the in-memory H2 database used
- * by {@link InMemoryDatabaseProvider}. Runs at most once per JVM.
+ * by {@link InMemoryQueryExecutor}. Runs at most once per JVM.
  */
 final class DemoDataInitializer {
 
